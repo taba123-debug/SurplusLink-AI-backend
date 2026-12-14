@@ -30,6 +30,24 @@ class Settings(BaseSettings):
     ai_max_output_tokens: int = Field(default=2400, ge=256, le=8192)
     ai_reasoning_effort: Literal["low", "medium", "high"] | None = None
     demo_mode: bool = True
+    # No default: the API must refuse to start without its own signing secret.
+    jwt_secret: SecretStr
+    access_token_minutes: int = Field(default=15, ge=1, le=60)
+    refresh_token_days: int = Field(default=7, ge=1, le=30)
+    # Swagger, ReDoc and openapi.json ask for these. Without them the docs are
+    # open in development and switched off everywhere else.
+    docs_username: str | None = None
+    docs_password: SecretStr | None = None
+    ai_daily_limit_user: int = Field(default=20, ge=0)
+    ai_daily_limit_demo: int = Field(default=50, ge=0)
+    ai_daily_limit_total: int = Field(default=200, ge=0)
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def strong_secret(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value()) < 32:
+            raise ValueError("JWT_SECRET must be at least 32 characters")
+        return value
 
     @field_validator("api_v1_prefix", "api_v2_prefix")
     @classmethod
