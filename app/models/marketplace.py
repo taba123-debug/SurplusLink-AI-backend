@@ -39,6 +39,10 @@ class User(Timestamps, Base):
     full_name: Mapped[str] = mapped_column(String(150))
     email: Mapped[str] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    # Empty for seeded demo users, so nobody can log in to them with a password.
+    password_hash: Mapped[str | None] = mapped_column(String(255))
+    failed_login_count: Mapped[int] = mapped_column(Integer, server_default="0")
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     memberships: Mapped[list["OrganizationMembership"]] = relationship(back_populates="user")
     __table_args__ = (Index("uq_users_email_lower", func.lower(email), unique=True),)
 
@@ -96,6 +100,10 @@ class SurplusLot(Timestamps, Base):
     def available_quantity(self) -> int:
         return self.quantity_total - self.quantity_reserved - self.quantity_sold
 
+    @property
+    def seller_name(self) -> str:
+        return self.seller.name
+
 
 class BuyerRequirement(Timestamps, Base):
     __tablename__ = "buyer_requirements"
@@ -111,6 +119,11 @@ class BuyerRequirement(Timestamps, Base):
     preferred_area: Mapped[str | None] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(20), server_default="ACTIVE")
     buyer: Mapped[Organization] = relationship(back_populates="requirements")
+
+    @property
+    def buyer_name(self) -> str:
+        return self.buyer.name
+
     __table_args__ = (
         UniqueConstraint("id", "buyer_org_id"),
         CheckConstraint("required_quantity > 0 AND max_total_budget_minor > 0 AND min_shelf_life_days >= 0", name="quantities_budget"),
@@ -131,6 +144,15 @@ class Offer(Timestamps, Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     lot: Mapped[SurplusLot] = relationship(back_populates="offers")
     deal: Mapped["Deal | None"] = relationship(back_populates="offer", foreign_keys="Deal.offer_id")
+    buyer: Mapped[Organization] = relationship(foreign_keys=[buyer_org_id], viewonly=True)
+
+    @property
+    def buyer_name(self) -> str:
+        return self.buyer.name
+
+    @property
+    def seller_name(self) -> str:
+        return self.lot.seller_name
     __table_args__ = (
         ForeignKeyConstraint(["requirement_id", "buyer_org_id"], ["buyer_requirements.id", "buyer_requirements.buyer_org_id"], name="fk_offers_requirement_buyer"),
         CheckConstraint("quantity > 0 AND offered_unit_price_minor > 0", name="quantity_price"),
@@ -160,6 +182,16 @@ class Deal(Timestamps, Base):
     offer: Mapped[Offer] = relationship(back_populates="deal", foreign_keys=[offer_id])
     payments: Mapped[list["Payment"]] = relationship(back_populates="deal")
     events: Mapped[list["DealEvent"]] = relationship(back_populates="deal")
+    buyer: Mapped[Organization] = relationship(foreign_keys=[buyer_org_id], viewonly=True)
+    seller: Mapped[Organization] = relationship(foreign_keys=[seller_org_id], viewonly=True)
+
+    @property
+    def buyer_name(self) -> str:
+        return self.buyer.name
+
+    @property
+    def seller_name(self) -> str:
+        return self.seller.name
     __table_args__ = (
         ForeignKeyConstraint(["offer_id", "lot_id", "buyer_org_id"], ["offers.id", "offers.lot_id", "offers.buyer_org_id"], name="fk_deals_offer_snapshot"),
         CheckConstraint("buyer_org_id <> seller_org_id", name="different_parties"),
@@ -196,3 +228,23 @@ class DealEvent(Identity, Base):
     event_type: Mapped[str] = mapped_column(String(60))
     event_metadata: Mapped[dict] = mapped_column("metadata", JSONB, default=dict)
     deal: Mapped[Deal] = relationship(back_populates="events")
+
+
+class RefreshToken(Identity, Base):
+    """One row per issued refresh token. Only the SHA-256 hash is stored."""
+    __tablename__ = "refresh_tokens"
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    organization_id: Mapped[UUID] = mapped_column(ForeignKey("organizations.id"))
+    session_id: Mapped[UUID] = mapped_column(index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AIUsage(Identity, Base):
+    __tablename__ = "ai_usage"
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    day: Mapped[date] = mapped_column(Date)
+    count: Mapped[int] = mapped_column(Integer, server_default="0")
+    __table_args__ = (UniqueConstraint("user_id", "day"), Index("ix_ai_usage_day", "day"))

@@ -70,8 +70,8 @@ class DeterministicMockProvider:
 def get_provider(request: Request):
     settings = request.app.state.settings
     if settings.ai_provider == "mock":
-        from app.api.dependencies import require_demo
-        require_demo(request)
+        if settings.app_env != "development":
+            raise HTTPException(403, "Mock AI is only available in development.")
         return DeterministicMockProvider()
     return HostedProvider(settings)
 
