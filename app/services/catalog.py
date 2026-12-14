@@ -3,25 +3,13 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from app.models import Organization, SurplusLot, BuyerRequirement, Deal, Offer, OrganizationMembership, User
+from app.models import Organization, SurplusLot, BuyerRequirement, Deal, Offer
 from app.schemas.marketplace import LotCreate, RequirementCreate
 from app.services.marketplace import require, now, today, eligible
 
 
 def public_organizations(session, limit=50, offset=0):
     return session.scalars(select(Organization).where(Organization.is_active.is_(True)).order_by(Organization.name, Organization.id).limit(limit).offset(offset)).all()
-
-
-def demo_identities(session):
-    from app.seed import demo_id
-    return session.execute(select(User.id.label("user_id"), User.full_name.label("user_name"),
-        Organization.id.label("organization_id"), Organization.name.label("organization_name"), OrganizationMembership.role)
-        .join(OrganizationMembership, OrganizationMembership.user_id == User.id)
-        .join(Organization, Organization.id == OrganizationMembership.organization_id)
-        .where(User.id.in_([demo_id(f"user-{i}") for i in range(5)]),
-            Organization.id.in_([demo_id(f"org-{i}") for i in range(5)]), User.is_active.is_(True),
-            Organization.is_active.is_(True), OrganizationMembership.is_active.is_(True))
-        .order_by(Organization.name)).mappings().all()
 
 
 def public_organization(session, key):
@@ -107,13 +95,18 @@ def lot_state(session, organization, key, status):
     return lot
 
 
-def public_requirements(session, limit=50, offset=0):
-    return session.scalars(select(BuyerRequirement).join(Organization).where(Organization.is_active.is_(True),
-        BuyerRequirement.status == "ACTIVE").order_by(BuyerRequirement.created_at.desc(), BuyerRequirement.id).limit(limit).offset(offset)).all()
+def visible_requirements(session, identity, limit=50, offset=0):
+    """Sellers browse all active demand; a buyer sees only their own."""
+    query = select(BuyerRequirement).join(Organization).where(Organization.is_active.is_(True), BuyerRequirement.status == "ACTIVE")
+    if identity.account_type == "BUYER":
+        query = query.where(BuyerRequirement.buyer_org_id == identity.organization.id)
+    return session.scalars(query.order_by(BuyerRequirement.created_at.desc(), BuyerRequirement.id).limit(limit).offset(offset)).all()
 
 
-def public_requirement(session, key):
+def visible_requirement(session, identity, key):
     item = require(session, BuyerRequirement, key)
+    if identity.account_type == "BUYER" and item.buyer_org_id != identity.organization.id:
+        raise HTTPException(403, "Requirement belongs to another organization.")
     if item.status != "ACTIVE" or not require(session, Organization, item.buyer_org_id).is_active:
         raise HTTPException(404, "Active requirement not found.")
     return item

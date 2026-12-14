@@ -14,8 +14,8 @@ REQUIREMENT = "Need 150 biscuit packs under Rs. 20,000 in Lahore, minimum 30 day
 
 
 def test_extraction_routes_no_persistence(app, client):
-    from app.api.dependencies import get_identity
-    app.dependency_overrides[get_identity] = lambda: object()
+    from auth_helpers import fake_ai_access
+    fake_ai_access(app)
     app.dependency_overrides[get_provider] = lambda: DeterministicMockProvider()
     result = client.post("/api/v1/ai/parse-lot", json={"text": LOT})
     assert result.status_code == 200, result.text

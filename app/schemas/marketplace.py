@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -26,7 +26,19 @@ class Input(BaseModel):
         return value
 
 
+def later(days: int) -> date:
+    return date.today() + timedelta(days=days)
+
+
 class LotCreate(Input):
+    model_config = ConfigDict(json_schema_extra={"examples": [{
+        "product_name": "Sealed biscuit packs", "category": "biscuits", "description": "Extra sealed stock",
+        "quantity_total": 200, "unit": "pack", "asking_unit_price_minor": 14000, "min_unit_price_minor": 11000,
+        "minimum_order_quantity": 10, "packaging_type": "sealed", "storage_type": "ambient",
+        "expiry_date": later(45).isoformat(), "city": "Lahore", "pickup_area": "Gulberg",
+        "pickup_address": "12 Main Boulevard", "pickup_deadline": f"{later(10)}T12:00:00+05:00",
+        "resale_confirmed": True, "information_confirmed": True, "status": "DRAFT"}]})
+
     product_name: str = Field(min_length=1, max_length=200)
     category: Category
     description: str = Field(min_length=1, max_length=10000)
@@ -67,6 +79,11 @@ class LotCreate(Input):
 
 
 class RequirementCreate(Input):
+    model_config = ConfigDict(json_schema_extra={"examples": [{
+        "title": "Need biscuits", "original_description": "150 biscuit packs in Lahore", "category": "biscuits",
+        "required_quantity": 150, "unit": "pack", "max_total_budget_minor": 2000000,
+        "min_shelf_life_days": 30, "city": "Lahore"}]})
+
     title: str = Field(min_length=1, max_length=200)
     original_description: str = Field(min_length=1, max_length=10000)
     category: Category
@@ -87,20 +104,10 @@ class Output(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class DemoMetadata(BaseModel):
-    authentication: str
-    user_id: UUID
-    organization_id: UUID
-    role: Literal["OWNER", "MANAGER", "STAFF"]
-    ai_mode: Literal["live", "mock"]
-    ai_model: str
-    hosted_token_configured: bool
-    payments_simulated: Literal[True] = True
-
-
 class LotPublic(Output):
     id: UUID
     seller_org_id: UUID
+    seller_name: str
     product_name: str
     category: str
     description: str
@@ -127,6 +134,7 @@ class LotPublic(Output):
 class RequirementPublic(Output):
     id: UUID
     buyer_org_id: UUID
+    buyer_name: str
     title: str
     category: str
     required_quantity: int
@@ -140,6 +148,8 @@ class RequirementPublic(Output):
 
 
 class OfferCreate(Input):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"quantity": 150, "offered_unit_price_minor": 12000}]})
+
     requirement_id: UUID | None = None
     quantity: Quantity
     offered_unit_price_minor: Money
@@ -150,6 +160,8 @@ class OfferResponse(Output):
     id: UUID
     lot_id: UUID
     buyer_org_id: UUID
+    buyer_name: str
+    seller_name: str
     requirement_id: UUID | None
     quantity: int
     offered_unit_price_minor: int
@@ -159,6 +171,8 @@ class OfferResponse(Output):
 
 
 class Respond(Input):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"action": "ACCEPT"}]})
+
     action: Literal["ACCEPT", "REJECT"]
 
 
@@ -168,6 +182,8 @@ class DealResponse(Output):
     lot_id: UUID
     buyer_org_id: UUID
     seller_org_id: UUID
+    buyer_name: str
+    seller_name: str
     quantity: int
     agreed_unit_price_minor: int
     subtotal_minor: int
@@ -294,22 +310,14 @@ class BuyerMatch(BaseModel):
     reasons: list[str]
 
 
-class DemoOrganization(Output):
+class OrganizationPublic(Output):
     id: UUID
     name: str
     business_type: str
     city: str
 
 
-class DemoIdentityOption(BaseModel):
-    user_id: UUID
-    user_name: str
-    organization_id: UUID
-    organization_name: str
-    role: str
-
-
-class OrganizationPrivate(DemoOrganization):
+class OrganizationPrivate(OrganizationPublic):
     area: str | None
     address: str | None
     contact_email: str

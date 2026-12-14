@@ -5,13 +5,10 @@ from datetime import timedelta
 
 import httpx
 
-from app.seed import demo_id
 from app.services.marketplace import now, today
 
 
 def run(live_ai=False, confirm_demo_data=False, api_version="v1"):
-    seller = {"X-Demo-Org-ID": str(demo_id("org-0")), "X-Demo-User-ID": str(demo_id("user-0"))}
-    buyer = {"X-Demo-Org-ID": str(demo_id("org-2")), "X-Demo-User-ID": str(demo_id("user-2"))}
     with httpx.Client(base_url=os.getenv("DEMO_API_URL", "http://127.0.0.1:8000"), timeout=30) as client:
         def request(method, path, **kwargs):
             response = client.request(method, "/api/" + api_version + path, **kwargs)
@@ -21,14 +18,15 @@ def run(live_ai=False, confirm_demo_data=False, api_version="v1"):
                 assert body["error"] is None and body["code"] in ("OK", "CREATED")
                 return body["data"]
             return body
+        def login(account_type):
+            tokens = request("POST", "/auth/demo", json={"account_type": account_type})
+            return {"Authorization": "Bearer " + tokens["access_token"]}
+        seller, buyer = login("SELLER"), login("BUYER")
         ai_mode = "manual structured fixture; AI not invoked"
         lot_values, requirement_values = {}, {}
         if live_ai:
             if not confirm_demo_data:
                 raise SystemExit("Use --live-ai --confirm-demo-data to confirm the known fictional scenario before persistence.")
-            metadata = request("GET", "/demo/metadata", headers=seller)
-            if metadata["ai_mode"] != "live" or not metadata["hosted_token_configured"]:
-                raise SystemExit("Live GroqCloud mode and GROQ_API_KEY are required; no mock fallback.")
             lot_parse = request("POST", "/ai/parse-lot", headers=seller, json=dict(
                 description="200 sealed biscuit packs in Gulberg, Lahore, asking Rs. 140 per pack, minimum Rs. 110, expiry in 45 days.",
                 reference_date=str(today()), timezone="Asia/Karachi"))

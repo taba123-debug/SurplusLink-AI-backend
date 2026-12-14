@@ -63,24 +63,13 @@ docker compose exec api python -m app.demo --api-version v2 --live-ai --confirm-
 
 The live demo sends two real extraction requests and verifies expected fictional values before persistence. `--confirm-demo-data` explicitly confirms this known fixture scenario. Missing/invalid AI data stops the live demo; it never silently switches to manual or mocked extraction. Real-world UI users must review extracted values themselves before POST /lots or POST /requirements.
 
-## Development identity and authorization
+## Login and access control
 
-JWT/login is outside this project scope. Identity selection works only with **APP_ENV=development and DEMO_MODE=true**, and only for the five fictional seeded users/organizations. It is not production authentication and must never be used for real private supplier data.
+Sign up with `POST /auth/register`, or try the demo with `POST /auth/demo` and `{"account_type": "SELLER"}` or `"BUYER"`. Send `Authorization: Bearer <access_token>` on private routes. In Swagger, use **Authorize**.
 
-```powershell
-curl.exe http://localhost:8000/api/v1/demo/identities
-```
+Access tokens last 15 minutes. `POST /auth/refresh` replaces the refresh token; using an old one ends the session. Sellers and buyers can each call only their own side's routes, and only for their own records. Full rules: [docs/AUTH_DESIGN.md](docs/AUTH_DESIGN.md).
 
-Pick an identity's `user_id` and `organization_id`. Send both headers for private operations:
-
-```text
-X-Demo-User-ID: selected user_id
-X-Demo-Org-ID: selected organization_id
-```
-
-The backend checks user, organization and active membership on every request. OWNER and MANAGER can mutate; STAFF can read organization-scoped details. The acting organization always comes from membership context, never a body field. Production or DEMO_MODE=false disables demo identity selection, mock payment mutation and the gated marketplace routes. Safe organization summaries remain public.
-
-`/organizations/me` and `/lots/mine` are private; public DTOs exclude contacts, reserve prices, original seller text and pickup addresses. Buyer pickup access uses `/deals/{id}/pickup-details`, unlocked only for that deal's parties after successful simulated payment. Seller collection confirmation requires its OWNER/MANAGER role. The first seeded seller OWNER is the explicitly labelled platform-demo administrator; only that identity sees platform-wide simulated aggregates. Other identities see their own organization metrics.
+`JWT_SECRET` (32 characters or more) is required. Payments are simulated and businesses are not verified.
 
 ## API and frontend integration
 
@@ -89,7 +78,8 @@ See [frontend integration guide](docs/FRONTEND.md) and the exported [OpenAPI con
 | Methods | Paths under `/api/v1` |
 |---|---|
 | GET | `/organizations`, `/organizations/{id}`, `/organizations/me` |
-| GET | `/demo/identities`, `/demo/organizations`, `/demo/metadata` |
+| POST | `/auth/register`, `/auth/login`, `/auth/demo`, `/auth/refresh`, `/auth/logout` |
+| GET | `/auth/me` |
 | POST, GET | `/lots` |
 | GET | `/lots/{id}`, `/lots/mine` |
 | PATCH | `/lots/{id}` |
@@ -125,7 +115,7 @@ AI_REASONING_EFFORT=low
 
 Never leave AI_MODEL as a placeholder. Availability depends on the router, provider and account; a catalog entry alone does not prove account access. The Groq key needs access to the configured model and available quota/credits. Keep it server-side and out of Git. No OpenAI-hosted model is implied by using its compatible Python SDK. SDK behavior follows [official OpenAI documentation](https://developers.openai.com/api/reference/python/resources/chat/subresources/completions/methods/create), with [Groq OpenAI compatibility](https://console.groq.com/docs/openai).
 
-`description` is the primary parse input; the older `text` alias remains accepted. Both parse routes require demo identity headers. Example request:
+`description` is the primary parse input; the older `text` alias remains accepted. `parse-lot` needs a seller login and `parse-requirement` a buyer login, with daily limits. Example request:
 
 ```json
 {

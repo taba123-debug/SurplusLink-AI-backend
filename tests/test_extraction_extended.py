@@ -6,8 +6,8 @@ import httpx
 import pytest
 from fastapi import HTTPException
 
-from app.api.dependencies import get_identity
 from app.core.config import Settings
+from auth_helpers import fake_ai_access
 from app.schemas.extraction import LotExtraction
 from app.services.ai import DeterministicMockProvider, HostedProvider, parse, get_provider
 from test_ai import LOT
@@ -51,7 +51,7 @@ def test_location_evidence_recovery_requires_literal_source(source, evidence, ex
 
 
 def test_description_alias_empty_and_reference_validation(app, client):
-    app.dependency_overrides[get_identity] = lambda: object()
+    fake_ai_access(app)
     app.dependency_overrides[get_provider] = lambda: DeterministicMockProvider()
     assert client.post("/api/v1/ai/parse-lot", json={"description":LOT}).status_code == 200
     assert client.post("/api/v1/ai/parse-lot", json={"description":" "}).status_code == 422

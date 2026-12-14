@@ -5,12 +5,13 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError, DBAPIError
 
+from auth_helpers import headers
 from app.models import SurplusLot, BuyerRequirement, Offer, Deal, Payment, DealEvent
 from app.seed import demo_id
 from app.services.marketplace import now, today, fee, monetary_snapshot, match_details
 
-SELLER = {"X-Demo-Org-ID": str(demo_id("org-0")), "X-Demo-User-ID": str(demo_id("user-0"))}
-BUYER = {"X-Demo-Org-ID": str(demo_id("org-2")), "X-Demo-User-ID": str(demo_id("user-2"))}
+SELLER = headers(0)
+BUYER = headers(2)
 
 
 def lot_payload():
@@ -37,7 +38,7 @@ def make_deal(client):
 
 def test_create_read_private_fields_and_context(market_client):
     client = market_client
-    assert client.post("/api/v1/lots", json=lot_payload()).status_code == 422
+    assert client.post("/api/v1/lots", json=lot_payload()).status_code == 401
     result = client.post("/api/v1/lots", json=lot_payload(), headers=SELLER)
     assert result.status_code == 201, result.text
     data = result.json()
@@ -68,12 +69,12 @@ def test_requirement_and_bidirectional_matching(market_client):
     assert matches.json()[0]["estimated_buyer_total_minor"] == 2142000
     lot = matches.json()[0]["lot"]["id"]
     seller_org = client.get(f"/api/v1/lots/{lot}").json()["seller_org_id"]
-    seller_user = demo_id("user-0") if seller_org == str(demo_id("org-0")) else demo_id("user-1")
-    reverse = client.get(f"/api/v1/lots/{lot}/matching-buyers", headers={"X-Demo-Org-ID":seller_org,"X-Demo-User-ID":str(seller_user)})
+    seller = headers(0 if seller_org == str(demo_id("org-0")) else 1)
+    reverse = client.get(f"/api/v1/lots/{lot}/matching-buyers", headers=seller)
     assert key in [item["requirement"]["id"] for item in reverse.json()]
     assert "min_unit_price_minor" not in matches.text
-    assert client.get(f"/api/v1/requirements/{key}").status_code == 200
-    assert client.get("/api/v1/requirements").status_code == 200
+    assert client.get(f"/api/v1/requirements/{key}", headers=BUYER).status_code == 200
+    assert client.get("/api/v1/requirements", headers=BUYER).status_code == 200
 
 
 @pytest.mark.parametrize("field,value", [("category", "bread"), ("unit", "tray"), ("city", "karachi"),
@@ -104,7 +105,7 @@ def test_offer_accept_fees_and_checkout_are_idempotent(market_client, db):
     assert again.json()["deal"]["id"] == deal["id"]
     assert client.get(f"/api/v1/lots/{lot['id']}").json()["available_quantity"] == 50
     assert client.get("/api/v1/offers", headers=BUYER).status_code == 200
-    assert client.get(f"/api/v1/deals/{deal['id']}", headers={"X-Demo-Org-ID": str(demo_id("org-4")), "X-Demo-User-ID": str(demo_id("user-4"))}).status_code == 403
+    assert client.get(f"/api/v1/deals/{deal['id']}", headers=headers(4)).status_code == 403
     first = client.post(f"/api/v1/deals/{deal['id']}/checkout", headers=BUYER)
     second = client.post(f"/api/v1/deals/{deal['id']}/checkout", headers=BUYER)
     assert first.status_code == 200, first.text

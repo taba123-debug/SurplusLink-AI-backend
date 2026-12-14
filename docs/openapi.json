@@ -5,98 +5,22 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/api/v1/demo/organizations": {
-      "get": {
-        "tags": [
-          "Demo context"
-        ],
-        "summary": "Organizations",
-        "operationId": "organizations_api_v1_demo_organizations_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/DemoOrganization"
-                  },
-                  "type": "array",
-                  "title": "Response Organizations Api V1 Demo Organizations Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/demo/identities": {
-      "get": {
-        "tags": [
-          "Demo context"
-        ],
-        "summary": "Identities",
-        "operationId": "identities_api_v1_demo_identities_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/DemoIdentityOption"
-                  },
-                  "type": "array",
-                  "title": "Response Identities Api V1 Demo Identities Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/lots": {
+    "/api/v2/auth/register": {
       "post": {
         "tags": [
-          "Inventory"
+          "Auth"
         ],
-        "summary": "Create Lot",
-        "operationId": "create_lot_api_v1_lots_post",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
+        "summary": "Create a business account",
+        "operationId": "register_api_v2_auth_register_post",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LotCreate"
+                "$ref": "#/components/schemas/RegisterRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "201": {
@@ -104,2302 +28,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LotPublic"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "Inventory"
-        ],
-        "summary": "List Lots",
-        "operationId": "list_lots_api_v1_lots_get",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0,
-              "title": "Offset"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LotPublic"
-                  },
-                  "title": "Response List Lots Api V1 Lots Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/lots/mine": {
-      "get": {
-        "tags": [
-          "Inventory"
-        ],
-        "summary": "Own Lots",
-        "operationId": "own_lots_api_v1_lots_mine_get",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0,
-              "title": "Offset"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LotPrivate"
-                  },
-                  "title": "Response Own Lots Api V1 Lots Mine Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/lots/{id}": {
-      "get": {
-        "tags": [
-          "Inventory"
-        ],
-        "summary": "Get Lot",
-        "operationId": "get_lot_api_v1_lots__id__get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LotPublic"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "Inventory"
-        ],
-        "summary": "Patch Lot",
-        "operationId": "patch_lot_api_v1_lots__id__patch",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LotPatch"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LotPrivate"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/lots/{id}/publish": {
-      "post": {
-        "tags": [
-          "Inventory"
-        ],
-        "summary": "Publish Lot",
-        "operationId": "publish_lot_api_v1_lots__id__publish_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LotPrivate"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/lots/{id}/pause": {
-      "post": {
-        "tags": [
-          "Inventory"
-        ],
-        "summary": "Pause Lot",
-        "operationId": "pause_lot_api_v1_lots__id__pause_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LotPrivate"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/requirements": {
-      "post": {
-        "tags": [
-          "Requirements"
-        ],
-        "summary": "Create Requirement",
-        "operationId": "create_requirement_api_v1_requirements_post",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequirementCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RequirementPublic"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "Requirements"
-        ],
-        "summary": "List Requirements",
-        "operationId": "list_requirements_api_v1_requirements_get",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0,
-              "title": "Offset"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RequirementPublic"
-                  },
-                  "title": "Response List Requirements Api V1 Requirements Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/requirements/{id}": {
-      "get": {
-        "tags": [
-          "Requirements"
-        ],
-        "summary": "Get Requirement",
-        "operationId": "get_requirement_api_v1_requirements__id__get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RequirementPublic"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "Requirements"
-        ],
-        "summary": "Patch Requirement",
-        "operationId": "patch_requirement_api_v1_requirements__id__patch",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequirementPatch"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RequirementPublic"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/requirements/{id}/pause": {
-      "post": {
-        "tags": [
-          "Requirements"
-        ],
-        "summary": "Pause Requirement",
-        "operationId": "pause_requirement_api_v1_requirements__id__pause_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RequirementPublic"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/requirements/{id}/matches": {
-      "get": {
-        "tags": [
-          "Matching"
-        ],
-        "summary": "Requirement Matches",
-        "operationId": "requirement_matches_api_v1_requirements__id__matches_get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LotMatch"
-                  },
-                  "title": "Response Requirement Matches Api V1 Requirements  Id  Matches Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/lots/{id}/matching-buyers": {
-      "get": {
-        "tags": [
-          "Matching"
-        ],
-        "summary": "Matching Buyers",
-        "operationId": "matching_buyers_api_v1_lots__id__matching_buyers_get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BuyerMatch"
-                  },
-                  "title": "Response Matching Buyers Api V1 Lots  Id  Matching Buyers Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/lots/{id}/offers": {
-      "post": {
-        "tags": [
-          "Offers"
-        ],
-        "summary": "Create Offer",
-        "operationId": "create_offer_api_v1_lots__id__offers_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OfferCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OfferResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/offers": {
-      "get": {
-        "tags": [
-          "Offers"
-        ],
-        "summary": "List Offers",
-        "operationId": "list_offers_api_v1_offers_get",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0,
-              "title": "Offset"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/OfferResponse"
-                  },
-                  "title": "Response List Offers Api V1 Offers Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/offers/{id}/respond": {
-      "post": {
-        "tags": [
-          "Offers"
-        ],
-        "summary": "Respond",
-        "operationId": "respond_api_v1_offers__id__respond_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Respond"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RespondResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/deals/{id}": {
-      "get": {
-        "tags": [
-          "Deals"
-        ],
-        "summary": "Get Deal",
-        "operationId": "get_deal_api_v1_deals__id__get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DealResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/deals/{id}/checkout": {
-      "post": {
-        "tags": [
-          "Demo checkout"
-        ],
-        "summary": "DEMO ONLY: create a pending mock payment",
-        "operationId": "checkout_api_v1_deals__id__checkout_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CheckoutResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/ai/parse-lot": {
-      "post": {
-        "tags": [
-          "AI extraction"
-        ],
-        "summary": "Parse Lot",
-        "operationId": "parse_lot_api_v1_ai_parse_lot_post",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ParseRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LotParseResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/ai/parse-requirement": {
-      "post": {
-        "tags": [
-          "AI extraction"
-        ],
-        "summary": "Parse Requirement",
-        "operationId": "parse_requirement_api_v1_ai_parse_requirement_post",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ParseRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RequirementParseResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Organizations",
-        "operationId": "organizations_api_v1_organizations_get",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0,
-              "title": "Offset"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DemoOrganization"
-                  },
-                  "title": "Response Organizations Api V1 Organizations Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/me": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Current Organization",
-        "operationId": "current_organization_api_v1_organizations_me_get",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrganizationPrivate"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/organizations/{id}": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Organization",
-        "operationId": "organization_api_v1_organizations__id__get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DemoOrganization"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/offers/{id}": {
-      "get": {
-        "tags": [
-          "Offers"
-        ],
-        "summary": "Detail",
-        "operationId": "detail_api_v1_offers__id__get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OfferResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/offers/{id}/withdraw": {
-      "post": {
-        "tags": [
-          "Offers"
-        ],
-        "summary": "Withdraw",
-        "operationId": "withdraw_api_v1_offers__id__withdraw_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OfferResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/deals": {
-      "get": {
-        "tags": [
-          "Deals"
-        ],
-        "summary": "List Deals",
-        "operationId": "list_deals_api_v1_deals_get",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0,
-              "title": "Offset"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DealResponse"
-                  },
-                  "title": "Response List Deals Api V1 Deals Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/deals/{id}/cancel": {
-      "post": {
-        "tags": [
-          "Deals"
-        ],
-        "summary": "Cancel",
-        "operationId": "cancel_api_v1_deals__id__cancel_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DealResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/deals/{id}/complete": {
-      "post": {
-        "tags": [
-          "Deals"
-        ],
-        "summary": "Seller confirms physical collection",
-        "operationId": "complete_api_v1_deals__id__complete_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DealResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/deals/{id}/pickup-details": {
-      "get": {
-        "tags": [
-          "Deals"
-        ],
-        "summary": "Pickup",
-        "operationId": "pickup_api_v1_deals__id__pickup_details_get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PickupDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/deals/{id}/payment": {
-      "get": {
-        "tags": [
-          "Demo payments"
-        ],
-        "summary": "Current Payment",
-        "operationId": "current_payment_api_v1_deals__id__payment_get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaymentResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/payments/mock/{id}/succeed": {
-      "post": {
-        "tags": [
-          "Demo payments"
-        ],
-        "summary": "DEMO ONLY: simulate successful payment",
-        "operationId": "succeed_api_v1_payments_mock__id__succeed_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CheckoutResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/payments/mock/{id}/fail": {
-      "post": {
-        "tags": [
-          "Demo payments"
-        ],
-        "summary": "DEMO ONLY: simulate failed payment",
-        "operationId": "fail_api_v1_payments_mock__id__fail_post",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CheckoutResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/dashboard/summary": {
-      "get": {
-        "tags": [
-          "Demo dashboard"
-        ],
-        "summary": "Dashboard",
-        "operationId": "dashboard_api_v1_dashboard_summary_get",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DashboardResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/demo/metadata": {
-      "get": {
-        "tags": [
-          "Demo dashboard"
-        ],
-        "summary": "Metadata",
-        "operationId": "metadata_api_v1_demo_metadata_get",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DemoMetadata"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/ping": {
-      "get": {
-        "summary": "Ping",
-        "operationId": "ping_api_v1_ping_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PingResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v2/demo/organizations": {
-      "get": {
-        "tags": [
-          "Demo context"
-        ],
-        "summary": "Organizations",
-        "operationId": "organizations_api_v2_demo_organizations_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponse_list_DemoOrganization__"
+                  "$ref": "#/components/schemas/BaseResponse_AuthResponse_"
                 }
               }
             }
@@ -2464,6 +93,16 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "content": {
@@ -2507,20 +146,30 @@
         }
       }
     },
-    "/api/v2/demo/identities": {
-      "get": {
+    "/api/v2/auth/login": {
+      "post": {
         "tags": [
-          "Demo context"
+          "Auth"
         ],
-        "summary": "Identities",
-        "operationId": "identities_api_v2_demo_identities_get",
+        "summary": "Login",
+        "operationId": "login_api_v2_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponse_list_DemoIdentityOption__"
+                  "$ref": "#/components/schemas/BaseResponse_AuthResponse_"
                 }
               }
             }
@@ -2585,6 +234,16 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "content": {
@@ -2626,39 +285,577 @@
             }
           }
         }
+      }
+    },
+    "/api/v2/auth/demo": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Try the demo as a seller or buyer",
+        "operationId": "demo_api_v2_auth_demo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponse_AuthResponse_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Swap a refresh token for a new pair",
+        "operationId": "refresh_api_v2_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponse_AuthResponse_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_api_v2_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponse_MessageResponse_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Me",
+        "operationId": "me_api_v2_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponse_AccountResponse_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v2/lots": {
       "post": {
         "tags": [
-          "Inventory"
+          "Listings"
         ],
         "summary": "Create Lot",
         "operationId": "create_lot_api_v2_lots_post",
-        "parameters": [
+        "security": [
           {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
+            "HTTPBearer": []
           }
         ],
         "requestBody": {
@@ -2742,6 +939,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -2786,7 +993,7 @@
       },
       "get": {
         "tags": [
-          "Inventory"
+          "Listings"
         ],
         "summary": "List Lots",
         "operationId": "list_lots_api_v2_lots_get",
@@ -2886,6 +1093,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -2932,10 +1149,15 @@
     "/api/v2/lots/mine": {
       "get": {
         "tags": [
-          "Inventory"
+          "Listings"
         ],
         "summary": "Own Lots",
         "operationId": "own_lots_api_v2_lots_mine_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "limit",
@@ -2959,30 +1181,6 @@
               "default": 0,
               "title": "Offset"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -3056,6 +1254,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -3102,7 +1310,7 @@
     "/api/v2/lots/{id}": {
       "get": {
         "tags": [
-          "Inventory"
+          "Listings"
         ],
         "summary": "Get Lot",
         "operationId": "get_lot_api_v2_lots__id__get",
@@ -3189,6 +1397,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -3233,10 +1451,15 @@
       },
       "patch": {
         "tags": [
-          "Inventory"
+          "Listings"
         ],
         "summary": "Patch Lot",
         "operationId": "patch_lot_api_v2_lots__id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -3247,30 +1470,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "requestBody": {
@@ -3354,6 +1553,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -3400,10 +1609,15 @@
     "/api/v2/lots/{id}/publish": {
       "post": {
         "tags": [
-          "Inventory"
+          "Listings"
         ],
         "summary": "Publish Lot",
         "operationId": "publish_lot_api_v2_lots__id__publish_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -3414,30 +1628,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -3510,6 +1700,16 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "500": {
             "content": {
@@ -3557,10 +1757,15 @@
     "/api/v2/lots/{id}/pause": {
       "post": {
         "tags": [
-          "Inventory"
+          "Listings"
         ],
         "summary": "Pause Lot",
         "operationId": "pause_lot_api_v2_lots__id__pause_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -3571,30 +1776,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -3667,6 +1848,16 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "500": {
             "content": {
@@ -3718,30 +1909,9 @@
         ],
         "summary": "Create Requirement",
         "operationId": "create_requirement_api_v2_requirements_post",
-        "parameters": [
+        "security": [
           {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
+            "HTTPBearer": []
           }
         ],
         "requestBody": {
@@ -3825,6 +1995,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -3873,6 +2053,11 @@
         ],
         "summary": "List Requirements",
         "operationId": "list_requirements_api_v2_requirements_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "limit",
@@ -3969,6 +2154,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -4019,6 +2214,11 @@
         ],
         "summary": "Get Requirement",
         "operationId": "get_requirement_api_v2_requirements__id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4102,6 +2302,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -4150,6 +2360,11 @@
         ],
         "summary": "Patch Requirement",
         "operationId": "patch_requirement_api_v2_requirements__id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4160,30 +2375,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "requestBody": {
@@ -4267,6 +2458,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -4317,6 +2518,11 @@
         ],
         "summary": "Pause Requirement",
         "operationId": "pause_requirement_api_v2_requirements__id__pause_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4327,30 +2533,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -4424,6 +2606,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -4474,6 +2666,11 @@
         ],
         "summary": "Requirement Matches",
         "operationId": "requirement_matches_api_v2_requirements__id__matches_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4484,30 +2681,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -4581,6 +2754,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -4631,6 +2814,11 @@
         ],
         "summary": "Matching Buyers",
         "operationId": "matching_buyers_api_v2_lots__id__matching_buyers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4641,30 +2829,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -4738,6 +2902,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -4788,6 +2962,11 @@
         ],
         "summary": "Create Offer",
         "operationId": "create_offer_api_v2_lots__id__offers_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4798,30 +2977,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "requestBody": {
@@ -4905,6 +3060,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -4955,6 +3120,11 @@
         ],
         "summary": "List Offers",
         "operationId": "list_offers_api_v2_offers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "limit",
@@ -4978,30 +3148,6 @@
               "default": 0,
               "title": "Offset"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -5075,6 +3221,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -5125,6 +3281,11 @@
         ],
         "summary": "Respond",
         "operationId": "respond_api_v2_offers__id__respond_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -5135,30 +3296,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "requestBody": {
@@ -5242,6 +3379,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -5292,6 +3439,11 @@
         ],
         "summary": "Get Deal",
         "operationId": "get_deal_api_v2_deals__id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -5302,30 +3454,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -5399,6 +3527,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -5445,10 +3583,15 @@
     "/api/v2/deals/{id}/checkout": {
       "post": {
         "tags": [
-          "Demo checkout"
+          "Payments (simulated)"
         ],
-        "summary": "DEMO ONLY: create a pending mock payment",
+        "summary": "Create a simulated payment",
         "operationId": "checkout_api_v2_deals__id__checkout_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -5459,30 +3602,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -5556,6 +3675,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -5602,45 +3731,27 @@
     "/api/v2/ai/parse-lot": {
       "post": {
         "tags": [
-          "AI extraction"
+          "AI"
         ],
         "summary": "Parse Lot",
         "operationId": "parse_lot_api_v2_ai_parse_lot_post",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ParseRequest"
+              },
+              "examples": {
+                "ready": {
+                  "summary": "Ready to run",
+                  "value": {
+                    "description": "200 sealed biscuit packs in Gulberg, Lahore, asking Rs. 140 per pack, minimum Rs. 110, expiry in 45 days."
+                  }
+                }
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -5654,150 +3765,147 @@
             }
           },
           "400": {
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Unauthorized"
+            }
           },
           "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Unprocessable Entity"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
           },
           "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Internal Server Error"
+            }
           },
           "502": {
+            "description": "Bad Gateway",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Bad Gateway"
+            }
           },
           "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "504": {
+            "description": "Gateway Timeout",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Gateway Timeout"
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v2/ai/parse-requirement": {
       "post": {
         "tags": [
-          "AI extraction"
+          "AI"
         ],
         "summary": "Parse Requirement",
         "operationId": "parse_requirement_api_v2_ai_parse_requirement_post",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ParseRequest"
+              },
+              "examples": {
+                "ready": {
+                  "summary": "Ready to run",
+                  "value": {
+                    "description": "Need 150 biscuit packs under Rs. 20,000 in Lahore, minimum 30 days remaining."
+                  }
+                }
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -5811,106 +3919,121 @@
             }
           },
           "400": {
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Unauthorized"
+            }
           },
           "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Unprocessable Entity"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
           },
           "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Internal Server Error"
+            }
           },
           "502": {
+            "description": "Bad Gateway",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Bad Gateway"
+            }
           },
           "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "504": {
+            "description": "Gateway Timeout",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Gateway Timeout"
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v2/organizations": {
@@ -5920,6 +4043,11 @@
         ],
         "summary": "Organizations",
         "operationId": "organizations_api_v2_organizations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "limit",
@@ -5951,7 +4079,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponse_list_DemoOrganization__"
+                  "$ref": "#/components/schemas/BaseResponse_list_OrganizationPublic__"
                 }
               }
             }
@@ -6015,6 +4143,16 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "500": {
             "content": {
@@ -6066,32 +4204,6 @@
         ],
         "summary": "Current Organization",
         "operationId": "current_organization_api_v2_organizations_me_get",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -6104,106 +4216,121 @@
             }
           },
           "400": {
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Unauthorized"
+            }
           },
           "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Unprocessable Entity"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
           },
           "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Internal Server Error"
+            }
           },
           "502": {
+            "description": "Bad Gateway",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Bad Gateway"
+            }
           },
           "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "504": {
+            "description": "Gateway Timeout",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Gateway Timeout"
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v2/organizations/{id}": {
@@ -6213,6 +4340,11 @@
         ],
         "summary": "Organization",
         "operationId": "organization_api_v2_organizations__id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6231,7 +4363,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponse_DemoOrganization_"
+                  "$ref": "#/components/schemas/BaseResponse_OrganizationPublic_"
                 }
               }
             }
@@ -6295,6 +4427,16 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "500": {
             "content": {
@@ -6346,6 +4488,11 @@
         ],
         "summary": "Detail",
         "operationId": "detail_api_v2_offers__id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6356,30 +4503,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -6452,6 +4575,16 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "500": {
             "content": {
@@ -6503,6 +4636,11 @@
         ],
         "summary": "Withdraw",
         "operationId": "withdraw_api_v2_offers__id__withdraw_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6513,30 +4651,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -6610,6 +4724,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -6660,6 +4784,11 @@
         ],
         "summary": "List Deals",
         "operationId": "list_deals_api_v2_deals_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "limit",
@@ -6683,30 +4812,6 @@
               "default": 0,
               "title": "Offset"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -6780,6 +4885,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -6830,6 +4945,11 @@
         ],
         "summary": "Cancel",
         "operationId": "cancel_api_v2_deals__id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6840,30 +4960,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -6936,6 +5032,16 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "500": {
             "content": {
@@ -6987,6 +5093,11 @@
         ],
         "summary": "Seller confirms physical collection",
         "operationId": "complete_api_v2_deals__id__complete_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6997,30 +5108,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -7094,6 +5181,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -7144,6 +5241,11 @@
         ],
         "summary": "Pickup",
         "operationId": "pickup_api_v2_deals__id__pickup_details_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7154,30 +5256,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -7251,6 +5329,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -7297,10 +5385,15 @@
     "/api/v2/deals/{id}/payment": {
       "get": {
         "tags": [
-          "Demo payments"
+          "Payments (simulated)"
         ],
         "summary": "Current Payment",
         "operationId": "current_payment_api_v2_deals__id__payment_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7311,30 +5404,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -7408,6 +5477,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -7454,10 +5533,15 @@
     "/api/v2/payments/mock/{id}/succeed": {
       "post": {
         "tags": [
-          "Demo payments"
+          "Payments (simulated)"
         ],
-        "summary": "DEMO ONLY: simulate successful payment",
+        "summary": "Simulate a successful payment",
         "operationId": "succeed_api_v2_payments_mock__id__succeed_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7468,30 +5552,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -7564,6 +5624,16 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "500": {
             "content": {
@@ -7611,10 +5681,15 @@
     "/api/v2/payments/mock/{id}/fail": {
       "post": {
         "tags": [
-          "Demo payments"
+          "Payments (simulated)"
         ],
-        "summary": "DEMO ONLY: simulate failed payment",
+        "summary": "Simulate a failed payment",
         "operationId": "fail_api_v2_payments_mock__id__fail_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7625,30 +5700,6 @@
               "format": "uuid",
               "title": "Id"
             }
-          },
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
           }
         ],
         "responses": {
@@ -7722,6 +5773,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -7768,36 +5829,10 @@
     "/api/v2/dashboard/summary": {
       "get": {
         "tags": [
-          "Demo dashboard"
+          "Dashboard"
         ],
         "summary": "Dashboard",
         "operationId": "dashboard_api_v2_dashboard_summary_get",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -7810,257 +5845,128 @@
             }
           },
           "400": {
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Unprocessable Entity"
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Internal Server Error"
-          },
-          "502": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Bad Gateway"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Service Unavailable"
-          },
-          "504": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
-          }
-        }
-      }
-    },
-    "/api/v2/demo/metadata": {
-      "get": {
-        "tags": [
-          "Demo dashboard"
-        ],
-        "summary": "Metadata",
-        "operationId": "metadata_api_v2_demo_metadata_get",
-        "parameters": [
-          {
-            "name": "X-Demo-Org-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only active organization selection.",
-              "title": "X-Demo-Org-Id"
-            },
-            "description": "Development-only active organization selection."
-          },
-          {
-            "name": "X-Demo-User-ID",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Development-only fictional user selection; not production authentication.",
-              "title": "X-Demo-User-Id"
-            },
-            "description": "Development-only fictional user selection; not production authentication."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponse_DemoMetadata_"
                 }
               }
             }
           },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FailureResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
           "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Unauthorized"
+            }
           },
           "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Unprocessable Entity"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
           },
           "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Internal Server Error"
+            }
           },
           "502": {
+            "description": "Bad Gateway",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Bad Gateway"
+            }
           },
           "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "504": {
+            "description": "Gateway Timeout",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FailureResponse"
                 }
               }
-            },
-            "description": "Gateway Timeout"
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v2/ping": {
       "get": {
+        "tags": [
+          "Health"
+        ],
         "summary": "Ping",
         "operationId": "ping_api_v2_ping_get",
         "responses": {
@@ -8134,6 +6040,16 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureResponse"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "content": {
@@ -8179,6 +6095,9 @@
     },
     "/health": {
       "get": {
+        "tags": [
+          "Health"
+        ],
         "summary": "Health",
         "operationId": "health_health_get",
         "responses": {
@@ -8197,6 +6116,9 @@
     },
     "/ready": {
       "get": {
+        "tags": [
+          "Health"
+        ],
         "summary": "Ready",
         "operationId": "ready_ready_get",
         "responses": {
@@ -8226,6 +6148,149 @@
   },
   "components": {
     "schemas": {
+      "AccountResponse": {
+        "properties": {
+          "account_type": {
+            "type": "string",
+            "enum": [
+              "SELLER",
+              "BUYER"
+            ],
+            "title": "Account Type"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "MANAGER",
+              "STAFF"
+            ],
+            "title": "Role"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/OrganizationSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account_type",
+          "role",
+          "user",
+          "organization"
+        ],
+        "title": "AccountResponse"
+      },
+      "AuthResponse": {
+        "properties": {
+          "account_type": {
+            "type": "string",
+            "enum": [
+              "SELLER",
+              "BUYER"
+            ],
+            "title": "Account Type"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "MANAGER",
+              "STAFF"
+            ],
+            "title": "Role"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/OrganizationSummary"
+          },
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account_type",
+          "role",
+          "user",
+          "organization",
+          "access_token",
+          "refresh_token",
+          "expires_in"
+        ],
+        "title": "AuthResponse"
+      },
+      "BaseResponse_AccountResponse_": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AccountResponse"
+          },
+          "error": {
+            "type": "null",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "code",
+          "data"
+        ],
+        "title": "BaseResponse[AccountResponse]"
+      },
+      "BaseResponse_AuthResponse_": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AuthResponse"
+          },
+          "error": {
+            "type": "null",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "code",
+          "data"
+        ],
+        "title": "BaseResponse[AuthResponse]"
+      },
       "BaseResponse_CheckoutResponse_": {
         "properties": {
           "message": {
@@ -8303,58 +6368,6 @@
           "data"
         ],
         "title": "BaseResponse[DealResponse]"
-      },
-      "BaseResponse_DemoMetadata_": {
-        "properties": {
-          "message": {
-            "type": "string",
-            "title": "Message"
-          },
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "data": {
-            "$ref": "#/components/schemas/DemoMetadata"
-          },
-          "error": {
-            "type": "null",
-            "title": "Error"
-          }
-        },
-        "type": "object",
-        "required": [
-          "message",
-          "code",
-          "data"
-        ],
-        "title": "BaseResponse[DemoMetadata]"
-      },
-      "BaseResponse_DemoOrganization_": {
-        "properties": {
-          "message": {
-            "type": "string",
-            "title": "Message"
-          },
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "data": {
-            "$ref": "#/components/schemas/DemoOrganization"
-          },
-          "error": {
-            "type": "null",
-            "title": "Error"
-          }
-        },
-        "type": "object",
-        "required": [
-          "message",
-          "code",
-          "data"
-        ],
-        "title": "BaseResponse[DemoOrganization]"
       },
       "BaseResponse_LotParseResponse_": {
         "properties": {
@@ -8434,6 +6447,32 @@
         ],
         "title": "BaseResponse[LotPublic]"
       },
+      "BaseResponse_MessageResponse_": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MessageResponse"
+          },
+          "error": {
+            "type": "null",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "code",
+          "data"
+        ],
+        "title": "BaseResponse[MessageResponse]"
+      },
       "BaseResponse_OfferResponse_": {
         "properties": {
           "message": {
@@ -8485,6 +6524,32 @@
           "data"
         ],
         "title": "BaseResponse[OrganizationPrivate]"
+      },
+      "BaseResponse_OrganizationPublic_": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OrganizationPublic"
+          },
+          "error": {
+            "type": "null",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "code",
+          "data"
+        ],
+        "title": "BaseResponse[OrganizationPublic]"
       },
       "BaseResponse_PaymentResponse_": {
         "properties": {
@@ -8702,66 +6767,6 @@
         ],
         "title": "BaseResponse[list[DealResponse]]"
       },
-      "BaseResponse_list_DemoIdentityOption__": {
-        "properties": {
-          "message": {
-            "type": "string",
-            "title": "Message"
-          },
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/DemoIdentityOption"
-            },
-            "type": "array",
-            "title": "Data"
-          },
-          "error": {
-            "type": "null",
-            "title": "Error"
-          }
-        },
-        "type": "object",
-        "required": [
-          "message",
-          "code",
-          "data"
-        ],
-        "title": "BaseResponse[list[DemoIdentityOption]]"
-      },
-      "BaseResponse_list_DemoOrganization__": {
-        "properties": {
-          "message": {
-            "type": "string",
-            "title": "Message"
-          },
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/DemoOrganization"
-            },
-            "type": "array",
-            "title": "Data"
-          },
-          "error": {
-            "type": "null",
-            "title": "Error"
-          }
-        },
-        "type": "object",
-        "required": [
-          "message",
-          "code",
-          "data"
-        ],
-        "title": "BaseResponse[list[DemoOrganization]]"
-      },
       "BaseResponse_list_LotMatch__": {
         "properties": {
           "message": {
@@ -8881,6 +6886,36 @@
           "data"
         ],
         "title": "BaseResponse[list[OfferResponse]]"
+      },
+      "BaseResponse_list_OrganizationPublic__": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizationPublic"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "error": {
+            "type": "null",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "code",
+          "data"
+        ],
+        "title": "BaseResponse[list[OrganizationPublic]]"
       },
       "BaseResponse_list_RequirementPublic__": {
         "properties": {
@@ -9130,6 +7165,14 @@
             "format": "uuid",
             "title": "Seller Org Id"
           },
+          "buyer_name": {
+            "type": "string",
+            "title": "Buyer Name"
+          },
+          "seller_name": {
+            "type": "string",
+            "title": "Seller Name"
+          },
           "quantity": {
             "type": "integer",
             "title": "Quantity"
@@ -9193,6 +7236,8 @@
           "lot_id",
           "buyer_org_id",
           "seller_org_id",
+          "buyer_name",
+          "seller_name",
           "quantity",
           "agreed_unit_price_minor",
           "subtotal_minor",
@@ -9209,129 +7254,28 @@
         ],
         "title": "DealResponse"
       },
-      "DemoIdentityOption": {
+      "DemoLoginRequest": {
         "properties": {
-          "user_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "User Id"
-          },
-          "user_name": {
-            "type": "string",
-            "title": "User Name"
-          },
-          "organization_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Organization Id"
-          },
-          "organization_name": {
-            "type": "string",
-            "title": "Organization Name"
-          },
-          "role": {
-            "type": "string",
-            "title": "Role"
-          }
-        },
-        "type": "object",
-        "required": [
-          "user_id",
-          "user_name",
-          "organization_id",
-          "organization_name",
-          "role"
-        ],
-        "title": "DemoIdentityOption"
-      },
-      "DemoMetadata": {
-        "properties": {
-          "authentication": {
-            "type": "string",
-            "title": "Authentication"
-          },
-          "user_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "User Id"
-          },
-          "organization_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Organization Id"
-          },
-          "role": {
+          "account_type": {
             "type": "string",
             "enum": [
-              "OWNER",
-              "MANAGER",
-              "STAFF"
+              "SELLER",
+              "BUYER"
             ],
-            "title": "Role"
-          },
-          "ai_mode": {
-            "type": "string",
-            "enum": [
-              "live",
-              "mock"
-            ],
-            "title": "Ai Mode"
-          },
-          "ai_model": {
-            "type": "string",
-            "title": "Ai Model"
-          },
-          "hosted_token_configured": {
-            "type": "boolean",
-            "title": "Hosted Token Configured"
-          },
-          "payments_simulated": {
-            "type": "boolean",
-            "const": true,
-            "title": "Payments Simulated",
-            "default": true
+            "title": "Account Type"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "authentication",
-          "user_id",
-          "organization_id",
-          "role",
-          "ai_mode",
-          "ai_model",
-          "hosted_token_configured"
+          "account_type"
         ],
-        "title": "DemoMetadata"
-      },
-      "DemoOrganization": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "business_type": {
-            "type": "string",
-            "title": "Business Type"
-          },
-          "city": {
-            "type": "string",
-            "title": "City"
+        "title": "DemoLoginRequest",
+        "examples": [
+          {
+            "account_type": "SELLER"
           }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "business_type",
-          "city"
-        ],
-        "title": "DemoOrganization"
+        ]
       },
       "ErrorDetail": {
         "properties": {
@@ -9403,19 +7347,6 @@
         ],
         "title": "FailureResponse"
       },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
-      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -9433,6 +7364,35 @@
         },
         "type": "object",
         "title": "HealthResponse"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "examples": [
+          {
+            "email": "ali@example.com",
+            "password": "choose-a-long-password"
+          }
+        ]
       },
       "LotCreate": {
         "properties": {
@@ -9599,7 +7559,29 @@
           "resale_confirmed",
           "information_confirmed"
         ],
-        "title": "LotCreate"
+        "title": "LotCreate",
+        "examples": [
+          {
+            "asking_unit_price_minor": 14000,
+            "category": "biscuits",
+            "city": "Lahore",
+            "description": "Extra sealed stock",
+            "expiry_date": "2027-01-28",
+            "information_confirmed": true,
+            "min_unit_price_minor": 11000,
+            "minimum_order_quantity": 10,
+            "packaging_type": "sealed",
+            "pickup_address": "12 Main Boulevard",
+            "pickup_area": "Gulberg",
+            "pickup_deadline": "2026-12-24T12:00:00+05:00",
+            "product_name": "Sealed biscuit packs",
+            "quantity_total": 200,
+            "resale_confirmed": true,
+            "status": "DRAFT",
+            "storage_type": "ambient",
+            "unit": "pack"
+          }
+        ]
       },
       "LotExtraction": {
         "properties": {
@@ -10174,6 +8156,10 @@
             "format": "uuid",
             "title": "Seller Org Id"
           },
+          "seller_name": {
+            "type": "string",
+            "title": "Seller Name"
+          },
           "product_name": {
             "type": "string",
             "title": "Product Name"
@@ -10293,6 +8279,7 @@
         "required": [
           "id",
           "seller_org_id",
+          "seller_name",
           "product_name",
           "category",
           "description",
@@ -10331,6 +8318,10 @@
             "type": "string",
             "format": "uuid",
             "title": "Seller Org Id"
+          },
+          "seller_name": {
+            "type": "string",
+            "title": "Seller Name"
           },
           "product_name": {
             "type": "string",
@@ -10432,6 +8423,7 @@
         "required": [
           "id",
           "seller_org_id",
+          "seller_name",
           "product_name",
           "category",
           "description",
@@ -10455,6 +8447,19 @@
           "created_at"
         ],
         "title": "LotPublic"
+      },
+      "MessageResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "MessageResponse"
       },
       "OfferCreate": {
         "properties": {
@@ -10501,7 +8506,13 @@
           "quantity",
           "offered_unit_price_minor"
         ],
-        "title": "OfferCreate"
+        "title": "OfferCreate",
+        "examples": [
+          {
+            "offered_unit_price_minor": 12000,
+            "quantity": 150
+          }
+        ]
       },
       "OfferResponse": {
         "properties": {
@@ -10519,6 +8530,14 @@
             "type": "string",
             "format": "uuid",
             "title": "Buyer Org Id"
+          },
+          "buyer_name": {
+            "type": "string",
+            "title": "Buyer Name"
+          },
+          "seller_name": {
+            "type": "string",
+            "title": "Seller Name"
           },
           "requirement_id": {
             "anyOf": [
@@ -10560,6 +8579,8 @@
           "id",
           "lot_id",
           "buyer_org_id",
+          "buyer_name",
+          "seller_name",
           "requirement_id",
           "quantity",
           "offered_unit_price_minor",
@@ -10643,6 +8664,59 @@
           "verification_status"
         ],
         "title": "OrganizationPrivate"
+      },
+      "OrganizationPublic": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "business_type": {
+            "type": "string",
+            "title": "Business Type"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "business_type",
+          "city"
+        ],
+        "title": "OrganizationPublic"
+      },
+      "OrganizationSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "city"
+        ],
+        "title": "OrganizationSummary"
       },
       "ParseRequest": {
         "properties": {
@@ -10841,6 +8915,113 @@
         "type": "object",
         "title": "ReadinessResponse"
       },
+      "RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Refresh Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest",
+        "examples": [
+          {
+            "refresh_token": "paste-the-refresh_token-you-received"
+          }
+        ]
+      },
+      "RegisterRequest": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Full Name"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "Password"
+          },
+          "account_type": {
+            "type": "string",
+            "enum": [
+              "SELLER",
+              "BUYER"
+            ],
+            "title": "Account Type"
+          },
+          "organization_name": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Organization Name"
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "City"
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Area"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Address"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 7,
+            "title": "Phone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "full_name",
+          "email",
+          "password",
+          "account_type",
+          "organization_name",
+          "city",
+          "area",
+          "address",
+          "phone"
+        ],
+        "title": "RegisterRequest",
+        "examples": [
+          {
+            "account_type": "SELLER",
+            "address": "12 Main Boulevard",
+            "area": "Gulberg",
+            "city": "Lahore",
+            "email": "ali@example.com",
+            "full_name": "Ali Khan",
+            "organization_name": "Khan Bakers",
+            "password": "choose-a-long-password",
+            "phone": "03001234567"
+          }
+        ]
+      },
       "RequirementCreate": {
         "properties": {
           "title": {
@@ -10926,7 +9107,19 @@
           "max_total_budget_minor",
           "city"
         ],
-        "title": "RequirementCreate"
+        "title": "RequirementCreate",
+        "examples": [
+          {
+            "category": "biscuits",
+            "city": "Lahore",
+            "max_total_budget_minor": 2000000,
+            "min_shelf_life_days": 30,
+            "original_description": "150 biscuit packs in Lahore",
+            "required_quantity": 150,
+            "title": "Need biscuits",
+            "unit": "pack"
+          }
+        ]
       },
       "RequirementExtraction": {
         "properties": {
@@ -11256,6 +9449,10 @@
             "format": "uuid",
             "title": "Buyer Org Id"
           },
+          "buyer_name": {
+            "type": "string",
+            "title": "Buyer Name"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -11309,6 +9506,7 @@
         "required": [
           "id",
           "buyer_org_id",
+          "buyer_name",
           "title",
           "category",
           "required_quantity",
@@ -11338,7 +9536,12 @@
         "required": [
           "action"
         ],
-        "title": "Respond"
+        "title": "Respond",
+        "examples": [
+          {
+            "action": "ACCEPT"
+          }
+        ]
       },
       "RespondResponse": {
         "properties": {
@@ -11411,45 +9614,29 @@
         ],
         "title": "SellerMetrics"
       },
-      "ValidationError": {
+      "UserSummary": {
         "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
+          "id": {
             "type": "string",
-            "title": "Message"
+            "format": "uuid",
+            "title": "Id"
           },
-          "type": {
+          "full_name": {
             "type": "string",
-            "title": "Error Type"
+            "title": "Full Name"
           },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
+          "email": {
+            "type": "string",
+            "title": "Email"
           }
         },
         "type": "object",
         "required": [
-          "loc",
-          "msg",
-          "type"
+          "id",
+          "full_name",
+          "email"
         ],
-        "title": "ValidationError"
+        "title": "UserSummary"
       },
       "ValidationIssue": {
         "properties": {
@@ -11478,6 +9665,13 @@
           "type"
         ],
         "title": "ValidationIssue"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Paste the access_token from /auth/login.",
+        "scheme": "bearer"
       }
     }
   }

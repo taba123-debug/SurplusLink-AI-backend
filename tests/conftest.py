@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
+from auth_helpers import SECRET, add_sessions
 
 
 @pytest.fixture(scope="session")
@@ -24,6 +25,7 @@ def db_engine():
     try:
         with Session(engine) as session, session.begin():
             seed(session)
+            add_sessions(session)
         yield engine
     finally:
         engine.dispose()
@@ -58,7 +60,8 @@ def market_client(app, client, db):
 
 @pytest.fixture
 def app():
-    return create_app(Settings(_env_file=None, postgres_password="test-password", debug=True))
+    return create_app(Settings(_env_file=None, postgres_password="test-password", jwt_secret=SECRET,
+                               docs_username=None, docs_password=None, debug=True))
 
 
 @pytest.fixture

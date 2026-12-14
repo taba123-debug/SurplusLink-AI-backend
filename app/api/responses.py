@@ -35,7 +35,7 @@ def enveloped_router(source: APIRouter) -> APIRouter:
             raise TypeError("Only HTTP API routes can use the response envelope")
         if route.response_model is None:
             raise TypeError(f"Missing response DTO: {route.path}")
-        responses = {status: {"model": FailureResponse} for status in (400, 401, 403, 404, 409, 422, 500, 502, 503, 504)}
+        responses = {status: {"model": FailureResponse} for status in (400, 401, 403, 404, 409, 422, 429, 500, 502, 503, 504)}
         responses.update(route.responses)
         result.add_api_route(
             route.path, enveloped_endpoint(route.endpoint, route.status_code),

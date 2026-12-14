@@ -5,7 +5,7 @@ from app.seed import demo_id
 from app.services import catalog, marketplace
 
 
-def summary(session, identity):
+def summary(session, identity, show_platform=False):
     org = identity.organization
     requirements = session.scalars(select(BuyerRequirement).where(BuyerRequirement.buyer_org_id == org.id, BuyerRequirement.status == "ACTIVE")).all()
     opportunities = {item["lot_id"] for requirement in requirements for item in marketplace.requirement_matches(session, requirement.id)}
@@ -36,7 +36,7 @@ def summary(session, identity):
     platform = None
     # Explicit fictional platform-demo administrator; other organizations receive
     # their own metrics only. This is not a production administrator role.
-    if identity.user.id == demo_id("user-0") and identity.membership.role == "OWNER" and org.id == demo_id("org-0"):
+    if show_platform and identity.user.id == demo_id("user-0") and identity.membership.role == "OWNER" and org.id == demo_id("org-0"):
         totals = aggregate()
         platform = dict(completed_simulated_deals=totals[0], gross_completed_deal_value_minor=totals[1],
             total_simulated_buyer_fees_minor=totals[2], total_simulated_seller_fees_minor=totals[3],

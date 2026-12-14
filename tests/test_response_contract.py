@@ -3,7 +3,8 @@ from unittest.mock import MagicMock
 import pytest
 from sqlalchemy.exc import IntegrityError, OperationalError
 
-from app.api.dependencies import get_db, get_identity
+from app.api.dependencies import get_db, get_org
+from auth_helpers import fake_ai_access
 from app.services.ai import DeterministicMockProvider, get_provider
 from test_ai import LOT
 from test_marketplace import BUYER, SELLER, lot_payload, offer_payload
@@ -17,24 +18,28 @@ def test_success_and_legacy_contract(client):
     assert client.get("/api/v1/ping").json() == {"message": "SurplusLink API v1 is running"}
 
 
-def test_all_operations_have_typed_envelopes(client):
+def test_documented_operations_are_typed_v2_envelopes(market_client):
+    client = market_client
     schema = client.get("/openapi.json").json()
-    paths = schema["paths"]
-    legacy = {path.removeprefix("/api/v1"): operations for path, operations in paths.items() if path.startswith("/api/v1/")}
-    current = {path.removeprefix("/api/v2"): operations for path, operations in paths.items() if path.startswith("/api/v2/")}
-    assert current.keys() == legacy.keys()
-    for path, operations in current.items():
-        assert operations.keys() == legacy[path].keys()
-        for operation in operations.values():
+    paths = {path: operations for path, operations in schema["paths"].items() if path.startswith("/api/")}
+    assert paths and all(path.startswith("/api/v2/") for path in paths)
+    for path, operations in paths.items():
+        for method, operation in operations.items():
             success = operation["responses"].get("201", operation["responses"].get("200"))
             ref = success["content"]["application/json"]["schema"]["$ref"].split("/")[-1]
-            dto = schema["components"]["schemas"][ref]
-            assert set(dto["properties"]) == {"message", "code", "data", "error"}
-            assert operation["responses"]["422"]["content"]["application/json"]["schema"]["$ref"].endswith("/FailureResponse")
+            assert set(schema["components"]["schemas"][ref]["properties"]) == {"message", "code", "data", "error"}
+            for status in ("401", "403", "422", "429"):
+                assert operation["responses"][status]["content"]["application/json"]["schema"]["$ref"].endswith("/FailureResponse")
+            # The hidden v1 route still exists and applies the same access rules.
+            url = path.replace("{id}", "00000000-0000-0000-0000-000000000000")
+            body = {} if method in ("post", "patch") else None
+            if operation.get("security"):
+                assert client.request(method.upper(), url.replace("/v2/", "/v1/"), json=body).status_code == 401
+                assert client.request(method.upper(), url, json=body).status_code == 401
 
 
 def test_validation_and_missing_route_use_envelope(app, client):
-    app.dependency_overrides[get_identity] = lambda: object()
+    fake_ai_access(app)
     response = client.post("/api/v2/ai/parse-lot", json={"description": "", "secret": "private-value"})
     assert response.status_code == 422
     body = response.json()
@@ -45,13 +50,10 @@ def test_validation_and_missing_route_use_envelope(app, client):
     assert response.status_code == 404 and response.json()["data"] is None
 
 
-@pytest.mark.parametrize("setting,value", [("app_env", "production"), ("demo_mode", False)])
-def test_v2_preserves_demo_access_gate(app, client, setting, value):
-    setattr(app.state.settings, setting, value)
-    assert client.get("/api/v2/lots").status_code == 403
+def test_v2_requires_login(client):
     response = client.post("/api/v2/ai/parse-lot", json={"description": LOT})
-    assert response.status_code == 403
-    assert response.json()["code"] == "HTTP_403"
+    assert response.status_code == 401
+    assert response.json()["code"] == "HTTP_401" and response.json()["data"] is None
 
 
 @pytest.mark.parametrize("exception,status,code", [
@@ -63,6 +65,7 @@ def test_database_errors_are_safe(app, client, exception, status, code):
     session = MagicMock()
     session.scalars.side_effect = exception
     app.dependency_overrides[get_db] = lambda: session
+    app.dependency_overrides[get_org] = lambda: object()
     response = client.get("/api/v2/organizations")
     assert response.status_code == status
     assert response.json()["code"] == code
@@ -71,7 +74,7 @@ def test_database_errors_are_safe(app, client, exception, status, code):
 
 
 def test_ai_envelope_preserves_review_contract(app, client):
-    app.dependency_overrides[get_identity] = lambda: object()
+    fake_ai_access(app)
     app.dependency_overrides[get_provider] = lambda: DeterministicMockProvider()
     response = client.post("/api/v2/ai/parse-lot", json={"description": LOT})
     assert response.status_code == 200

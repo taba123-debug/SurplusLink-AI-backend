@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
-from app.api.v1.marketplace import DB, Org, Manager
+from app.api.v1.marketplace import DB, Org, BuyerManager
 from app.schemas.marketplace import OfferResponse
 from app.services import offer_service
 
@@ -15,5 +15,5 @@ def detail(id: UUID, session: DB, organization: Org):
 
 
 @router.post("/{id}/withdraw", response_model=OfferResponse)
-def withdraw(id: UUID, session: DB, organization: Manager):
+def withdraw(id: UUID, session: DB, organization: BuyerManager):
     return offer_service.withdraw(session, organization, id)

@@ -96,8 +96,11 @@ def pickup_details(session, organization, key):
 
 
 def expire_unpaid(session):
-    """Explicit maintenance command, no queue, each cancellation atomic."""
-    keys = session.scalars(select(Deal.id).where(Deal.status == "AWAITING_PAYMENT")).all()
+    """Cancel overdue unpaid deals, each one atomically. Safe to call often."""
+    keys = session.scalars(select(Deal.id).join(SurplusLot, SurplusLot.id == Deal.lot_id).where(
+        Deal.status == "AWAITING_PAYMENT",
+        or_(Deal.created_at <= now() - PAYMENT_WINDOW, SurplusLot.pickup_deadline <= now(),
+            SurplusLot.expiry_date <= today()))).all()
     cancelled = 0
     for key in keys:
         deal, lot = lock_deal(session, key)
@@ -111,10 +114,7 @@ def expire_unpaid(session):
 if __name__ == "__main__":
     from app.core.config import get_settings
     from app.db.session import create_session_factory
-    settings = get_settings()
-    if settings.app_env != "development" or not settings.demo_mode:
-        raise SystemExit("Explicit demo cleanup is disabled outside development DEMO_MODE.")
-    engine, factory = create_session_factory(settings)
+    engine, factory = create_session_factory(get_settings())
     with factory() as session:
-        print({"expired_unpaid_deals": expire_unpaid(session), "simulated":True})
+        print({"expired_unpaid_deals": expire_unpaid(session)})
     engine.dispose()
