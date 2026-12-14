@@ -82,8 +82,8 @@ def test_explicit_unpaid_expiration(market_client, db):
     assert db.get(SurplusLot, UUID(lot["id"])).quantity_reserved == 0
 
 
-def test_callback_disabled_in_production(app, market_client):
+def test_simulated_payment_works_in_production(app, market_client):
     _, _, deal = make_deal(market_client)
     payment = market_client.post(f"/api/v1/deals/{deal['id']}/checkout", headers=BUYER).json()["payment_id"]
     app.state.settings.app_env = "production"
-    assert market_client.post(f"/api/v1/payments/mock/{payment}/succeed", headers=BUYER).status_code == 403
+    assert market_client.post(f"/api/v1/payments/mock/{payment}/succeed", headers=BUYER).status_code == 200

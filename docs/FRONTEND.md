@@ -1,5 +1,7 @@
 # React / TypeScript integration
 
+> **Changed:** the `X-Demo-*` headers and `/demo/*` routes are gone. Login is described in [AUTH_DESIGN.md](AUTH_DESIGN.md); the current contract is [openapi.json](openapi.json).
+
 ## Shared response DTO (v2)
 
 New integrations can use `http://localhost:8000/api/v2`. Every v1 operation is

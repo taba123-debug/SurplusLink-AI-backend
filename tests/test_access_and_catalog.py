@@ -6,11 +6,9 @@ from app.services.marketplace import now, today
 from test_marketplace import SELLER, BUYER, lot_payload
 
 
-def test_demo_user_membership_and_roles(market_client, db):
+def test_membership_and_roles(market_client, db):
     client = market_client
-    assert client.get("/api/v1/organizations/me", headers={"X-Demo-Org-ID": SELLER["X-Demo-Org-ID"]}).status_code == 422
-    forged = SELLER | {"X-Demo-User-ID": BUYER["X-Demo-User-ID"]}
-    assert client.get("/api/v1/organizations/me", headers=forged).status_code == 403
+    assert client.get("/api/v1/organizations/me").status_code == 401
     membership = db.get(OrganizationMembership, demo_id("membership-0"))
     membership.role = "STAFF"
     db.flush()
@@ -21,12 +19,13 @@ def test_demo_user_membership_and_roles(market_client, db):
     assert client.get("/api/v1/organizations/me", headers=SELLER).status_code == 403
 
 
-def test_public_and_private_organizations(market_client):
+def test_organizations_need_login_and_hide_contacts(market_client):
     client = market_client
-    public = client.get("/api/v1/organizations")
-    assert public.status_code == 200
-    assert "contact_email" not in public.text and "address" not in public.text
-    assert client.get(f"/api/v1/organizations/{demo_id('org-0')}").status_code == 200
+    assert client.get("/api/v1/organizations").status_code == 401
+    listed = client.get("/api/v1/organizations", headers=BUYER)
+    assert listed.status_code == 200
+    assert "contact_email" not in listed.text and "address" not in listed.text
+    assert client.get(f"/api/v1/organizations/{demo_id('org-0')}", headers=BUYER).status_code == 200
     private = client.get("/api/v1/organizations/me", headers=SELLER)
     assert private.status_code == 200 and "contact_email" in private.json()
 
@@ -75,7 +74,8 @@ def test_requirement_edit_ownership_and_pause(market_client):
     assert market_client.post(f"/api/v1/requirements/{key}/pause", headers=BUYER).json()["status"] == "PAUSED"
 
 
-def test_demo_disabled_outside_development(app, market_client):
+def test_production_serves_the_marketplace(app, market_client):
     app.state.settings.app_env = "production"
-    assert market_client.get("/api/v1/organizations/me", headers=SELLER).status_code == 403
-    assert market_client.post("/api/v1/lots", headers=SELLER, json=lot_payload()).status_code == 403
+    assert market_client.get("/api/v1/lots").status_code == 200
+    assert market_client.get("/api/v1/organizations/me", headers=SELLER).status_code == 200
+    assert market_client.get("/api/v1/dashboard/summary", headers=SELLER).json()["platform_demo"] is None
