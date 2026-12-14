@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from app.models import SurplusLot, Offer, Organization, Deal, Payment
+from app.models import SurplusLot, Offer, Organization, Deal, Payment, BuyerRequirement
 from app.seed import demo_id
 from app.services.marketplace import now, respond, checkout
 from app.services.payment_service import resolve
@@ -143,3 +143,41 @@ def test_concurrent_collection_moves_stock_once(db_engine):
     with Session(db_engine) as session:
         lot = session.get(SurplusLot, lot_id)
         assert lot.quantity_sold == 50 and lot.quantity_reserved == 0
+
+
+def test_requirement_cannot_be_accepted_on_two_lots(db_engine):
+    first_lot, first_offers = setup_race(db_engine)
+    second_lot, second_offers = setup_race(db_engine)
+    with Session(db_engine) as session:
+        requirement = BuyerRequirement(buyer_org_id=demo_id("org-2"), title="Single purchase",
+            original_description="Need 150 packs", category="biscuits", required_quantity=150,
+            unit="pack", max_total_budget_minor=2000000, min_shelf_life_days=30, city="lahore")
+        session.add(requirement)
+        session.flush()
+        requirement_id = requirement.id
+        keys = [first_offers[0], second_offers[0]]
+        for key in keys:
+            session.get(Offer, key).requirement_id = requirement_id
+        session.commit()
+    barrier = Barrier(2)
+
+    def accept(key):
+        with Session(db_engine, expire_on_commit=False) as session:
+            seller = session.get(Organization, demo_id("org-0"))
+            # Preload stale state too: the locked row must refresh it.
+            session.get(BuyerRequirement, requirement_id)
+            barrier.wait(timeout=10)
+            try:
+                respond(session, seller, key, "ACCEPT")
+                return 200
+            except HTTPException as exc:
+                session.rollback()
+                return exc.status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(accept, keys))
+    assert sorted(results) == [200, 409]
+    with Session(db_engine) as session:
+        assert session.scalar(select(func.count()).select_from(Deal).join(Offer, Offer.id == Deal.offer_id).where(
+            Offer.requirement_id == requirement_id)) == 1
+        assert sum(session.get(SurplusLot, key).quantity_reserved for key in (first_lot, second_lot)) == 150

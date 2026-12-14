@@ -23,6 +23,33 @@ def test_relative_expiry_requires_explicit_reference():
     assert with_reference["needs_review"] is True
 
 
+def test_pickup_duration_is_not_used_as_expiry():
+    text = "Pickup in 2 days; expiry in 45 days."
+    provider = MagicMock()
+    provider.complete.return_value = "{}"
+    result = parse("lot", text, provider, date(2026, 10, 18), "Asia/Karachi")
+    assert result["data"].remaining_shelf_life_days == 45
+    assert result["data"].expiry_date == date(2026, 12, 2)
+    result = parse("lot", "Pickup in 2 days.", provider, date(2026, 10, 18), "Asia/Karachi")
+    assert result["data"].expiry_date is None
+    assert result["data"].remaining_shelf_life_days is None
+
+
+@pytest.mark.parametrize("source,evidence,expected", [
+    ("Need packs in Lahore.", {}, "lahore"),
+    ("Need packs in Gulberg.", {}, None),
+    ("Need packs in LahoreTown.", {}, None),
+    ("Need packs in Lahore.", {"city": "fabricated quote"}, None),
+])
+def test_location_evidence_recovery_requires_literal_source(source, evidence, expected):
+    provider = MagicMock()
+    provider.complete.return_value = json.dumps({"city": "Lahore", "evidence": evidence})
+    result = parse("requirement", source, provider)
+    assert result["data"].city == expected
+    if expected:
+        assert result["data"].evidence["city"] == "Lahore"
+
+
 def test_description_alias_empty_and_reference_validation(app, client):
     app.dependency_overrides[get_identity] = lambda: object()
     app.dependency_overrides[get_provider] = lambda: DeterministicMockProvider()
