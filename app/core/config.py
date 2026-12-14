@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL, make_url
 
@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     debug: bool = False
     api_v1_prefix: str = "/api/v1"
+    api_v2_prefix: str = "/api/v2"
     postgres_db: str = "surpluslink"
     postgres_user: str = "surpluslink"
     postgres_password: SecretStr
@@ -23,12 +24,14 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     ai_provider: Literal["groq", "mock"] = "groq"
     ai_base_url: str = "https://api.groq.com/openai/v1"
-    ai_model: str = "llama-3.1-8b-instant"
+    ai_model: str = "openai/gpt-oss-120b"
     groq_api_key: SecretStr | None = None
     ai_timeout_seconds: float = 20
+    ai_max_output_tokens: int = Field(default=2400, ge=256, le=8192)
+    ai_reasoning_effort: Literal["low", "medium", "high"] | None = None
     demo_mode: bool = True
 
-    @field_validator("api_v1_prefix")
+    @field_validator("api_v1_prefix", "api_v2_prefix")
     @classmethod
     def valid_prefix(cls, value: str) -> str:
         if not value.startswith("/") or value.endswith("/"):

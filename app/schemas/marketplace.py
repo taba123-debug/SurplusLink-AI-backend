@@ -87,6 +87,17 @@ class Output(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class DemoMetadata(BaseModel):
+    authentication: str
+    user_id: UUID
+    organization_id: UUID
+    role: Literal["OWNER", "MANAGER", "STAFF"]
+    ai_mode: Literal["live", "mock"]
+    ai_model: str
+    hosted_token_configured: bool
+    payments_simulated: Literal[True] = True
+
+
 class LotPublic(Output):
     id: UUID
     seller_org_id: UUID

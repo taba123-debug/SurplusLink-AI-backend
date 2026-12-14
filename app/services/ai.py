@@ -26,11 +26,15 @@ class HostedProvider:
             raise HTTPException(503, "Hosted AI is not configured. Set GROQ_API_KEY; no mock fallback is enabled.")
         reference = f" Supplied reference date: {reference_date}; timezone: {timezone}. " if reference_date and timezone else " No date/timezone reference supplied. "
         system = PROMPTS[kind] + COMMON + reference + "Schema: " + json.dumps(schema.model_json_schema())
+        options = {}
+        if settings.ai_reasoning_effort is not None:
+            options["reasoning_effort"] = settings.ai_reasoning_effort
         try:
             with OpenAI(api_key=settings.groq_api_key.get_secret_value(), base_url=settings.ai_base_url,
                         timeout=settings.ai_timeout_seconds, max_retries=0) as client:
                 result = client.chat.completions.create(model=settings.ai_model, temperature=0,
-                    max_tokens=1200, response_format={"type": "json_object"},
+                    max_tokens=settings.ai_max_output_tokens, response_format={"type": "json_object"},
+                    **options,
                     messages=[{"role": "system", "content": system}, {"role": "user", "content": text}])
             if not result.choices or result.choices[0].finish_reason != "stop":
                 raise HTTPException(502, "AI returned incomplete output. Review manually or retry.")
@@ -77,6 +81,17 @@ def parse(kind, text, provider: AIProvider, reference_date=None, timezone=None):
     raw = provider.complete(kind, text, schema, reference_date=reference_date, timezone=timezone)
     try:
         data = schema.model_validate_json(raw)
+        # A model can copy a location correctly but omit its evidence entry.
+        # Recover only literal source locations, never infer a missing value or
+        # replace a supplied but invalid quote. Word boundaries prevent partial
+        # matches such as Lahore inside LahoreTown.
+        for name in ("city", "pickup_area", "preferred_area"):
+            value = getattr(data, name, None)
+            if value and not data.evidence.get(name):
+                quote = re.search(r"(?<!\w)" + re.escape(value.replace("_", " ")) + r"(?!\w)",
+                                  text, flags=re.IGNORECASE)
+                if quote:
+                    data.evidence[name] = quote.group(0)
         # Discard unsupported fields rather than presenting invented facts.
         for name in schema.model_fields:
             if name == "evidence" or getattr(data, name) is None:
@@ -86,7 +101,10 @@ def parse(kind, text, provider: AIProvider, reference_date=None, timezone=None):
                 setattr(data, name, None)
         data.evidence = {k: v for k, v in data.evidence.items() if k in schema.model_fields and k != "evidence" and getattr(data, k) is not None and v in text}
         if kind == "lot":
-            relative = re.search(r"(?:expir\w*\s+)?in\s+(\d+)\s+days?", text, flags=re.IGNORECASE)
+            # Delivery/pickup durations are not shelf life. Only derive a date
+            # from a duration explicitly attached to expiry in the source text.
+            relative = re.search(r"\b(?:expiry|expires?|expiring|expiration)(?:\s+date)?\s+(?:in|after)\s+(\d+)\s+days?\b",
+                                 text, flags=re.IGNORECASE)
             if relative:
                 days = int(relative.group(1))
                 if days > 3650:

@@ -156,7 +156,15 @@ def respond(session, organization, offer_id, action, actor_user_id=None):
     if offer.offered_unit_price_minor < lot.min_unit_price_minor:
         raise HTTPException(409, "Offer cannot be accepted under the current seller policy.")
     if offer.requirement_id:
-        requirement = session.scalar(select(BuyerRequirement).where(BuyerRequirement.id == offer.requirement_id).with_for_update())
+        requirement = session.scalar(select(BuyerRequirement).where(BuyerRequirement.id == offer.requirement_id)
+            .with_for_update().execution_options(populate_existing=True))
+        # The requirement lock serializes acceptance across different lots.
+        # A single full-quantity requirement must not reserve multiple deals.
+        existing_deal = session.scalar(select(Deal.id).join(Offer, Offer.id == Deal.offer_id).where(
+            Offer.requirement_id == requirement.id,
+            Deal.status.in_(["AWAITING_PAYMENT", "PAID", "COMPLETED"])))
+        if existing_deal is not None:
+            raise HTTPException(409, "Linked requirement already has an accepted deal.")
         if (not match_details(lot, requirement) or offer.quantity != requirement.required_quantity
             or monetary_snapshot(offer.quantity, offer.offered_unit_price_minor)["buyer_total_minor"] > requirement.max_total_budget_minor):
             raise HTTPException(409, "Linked requirement is no longer eligible.")

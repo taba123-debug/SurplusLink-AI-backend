@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from app.api.responses import enveloped_router
 
 from app.schemas.health import PingResponse
 from app.api.v1.marketplace import router as marketplace_router
@@ -9,16 +10,17 @@ from app.api.v1.deals import router as deals_router
 from app.api.v1.payments import router as payments_router
 from app.api.v1.dashboard import router as dashboard_router
 
-router = APIRouter()
-router.include_router(marketplace_router)
-router.include_router(ai_router)
-router.include_router(organizations_router)
-router.include_router(offers_router)
-router.include_router(deals_router)
-router.include_router(payments_router)
-router.include_router(dashboard_router)
+ping_router = APIRouter()
 
 
-@router.get("/ping", response_model=PingResponse)
+@ping_router.get("/ping", response_model=PingResponse)
 def ping() -> PingResponse:
     return PingResponse()
+
+
+router = APIRouter()
+response_router = APIRouter()
+for source in (marketplace_router, ai_router, organizations_router, offers_router,
+               deals_router, payments_router, dashboard_router, ping_router):
+    router.include_router(source)
+    response_router.include_router(enveloped_router(source))

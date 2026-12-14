@@ -1,6 +1,7 @@
 from typing import Literal
 
 from pydantic import BaseModel
+from app.schemas.response import ErrorDetail
 
 
 class HealthResponse(BaseModel):
@@ -15,11 +16,6 @@ class ReadinessResponse(BaseModel):
 
 class PingResponse(BaseModel):
     message: str = "SurplusLink API v1 is running"
-
-
-class ErrorDetail(BaseModel):
-    code: str
-    message: str
 
 
 class ErrorResponse(BaseModel):

@@ -9,18 +9,33 @@ from app.main import create_app
 def db_engine():
     import subprocess
     import sys
-    from sqlalchemy import create_engine
+    from uuid import uuid4
+    from sqlalchemy import create_engine, text
     from sqlalchemy.orm import Session
     from app.core.config import get_settings
     from app.seed import seed
-    subprocess.run([sys.executable, "-m", "app.testing"], check=True)
-    url = get_settings().sqlalchemy_url.set(database="surpluslink_test")
-    assert url.database == "surpluslink_test"
+    # Fresh fixtures per run: idempotent demo seeding intentionally preserves
+    # old records, including expired dates, and must not be used to reset them.
+    database = f"surpluslink_test_{uuid4().hex[:12]}"
+    subprocess.run([sys.executable, "-m", "app.testing", "--database", database], check=True)
+    url = get_settings().sqlalchemy_url.set(database=database)
+    assert url.database == database
     engine = create_engine(url, pool_size=3, max_overflow=2)
-    with Session(engine) as session, session.begin():
-        seed(session)
-    yield engine
-    engine.dispose()
+    try:
+        with Session(engine) as session, session.begin():
+            seed(session)
+        yield engine
+    finally:
+        engine.dispose()
+        # Drop only this run's generated database, never existing demo storage.
+        import re
+        assert re.fullmatch(r"surpluslink_test_[0-9a-f]{12}", database)
+        admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
+        try:
+            with admin.connect() as connection:
+                connection.execute(text(f'DROP DATABASE "{database}"'))
+        finally:
+            admin.dispose()
 
 
 @pytest.fixture

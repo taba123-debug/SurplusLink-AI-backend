@@ -1,5 +1,42 @@
 # React / TypeScript integration
 
+## Shared response DTO (v2)
+
+New integrations can use `http://localhost:8000/api/v2`. Every v1 operation is
+also available at the equivalent v2 path, with identical request DTOs,
+authorization, business rules, and HTTP status codes. Both versions use the
+same services and database; do not submit the same mutation to both versions.
+
+V2 success: `{message, code: "OK" | "CREATED", data: ResourceDto, error: null}`.
+Lists place their array in `data`. V2 failure:
+`{message, code, data: null, error: {code, message, details}}`.
+Validation details contain only locations and types, never submitted values.
+Use the HTTP status to detect failure and the stable `code` for program logic.
+Database conflicts use `DATABASE_CONFLICT` (409); database connectivity errors
+use `DATABASE_UNAVAILABLE` (503). Existing v1 payload shapes remain supported.
+
+```typescript
+type BaseResponse<T> = {
+  message: string;
+  code: string;
+  data: T;
+  error: null;
+};
+type FailureResponse = {
+  message: string;
+  code: string;
+  data: null;
+  error: { code: string; message: string; details: { location: (string | number)[]; type: string }[] | null };
+};
+```
+
+For v2, change the client base URL below and return `body.data` on success.
+An AI parse result is then in `body.data`, and its extracted fields are in
+`body.data.data`; its review/mode/persistence metadata stays with the parse
+result. `/health` and `/ready` remain small infrastructure probe DTOs.
+
+The following examples describe the retained **v1** contract.
+
 API base: `http://localhost:8000/api/v1`. Development CORS: `http://localhost:5173`. Use [openapi.json](openapi.json) to generate/check DTOs. The separate frontend source was not available in this checkout, so no unverified DTO compatibility is claimed.
 
 ## Identity and HTTP client

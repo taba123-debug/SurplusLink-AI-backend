@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 
 from app.api.v1.marketplace import DB, Actor
-from app.schemas.marketplace import DashboardResponse
+from app.schemas.marketplace import DashboardResponse, DemoMetadata
 from app.services.dashboard_service import summary
 
 router = APIRouter(tags=["Demo dashboard"])
@@ -12,7 +12,7 @@ def dashboard(session: DB, actor: Actor):
     return summary(session, actor)
 
 
-@router.get("/demo/metadata")
+@router.get("/demo/metadata", response_model=DemoMetadata)
 def metadata(request: Request, actor: Actor):
     settings = request.app.state.settings
     return {"authentication":"development-only fictional membership selection", "user_id":actor.user.id,
