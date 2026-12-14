@@ -9,14 +9,18 @@ from app.seed import demo_id
 from app.services.marketplace import now, today
 
 
-def run(live_ai=False, confirm_demo_data=False):
+def run(live_ai=False, confirm_demo_data=False, api_version="v1"):
     seller = {"X-Demo-Org-ID": str(demo_id("org-0")), "X-Demo-User-ID": str(demo_id("user-0"))}
     buyer = {"X-Demo-Org-ID": str(demo_id("org-2")), "X-Demo-User-ID": str(demo_id("user-2"))}
-    with httpx.Client(base_url=os.getenv("DEMO_API_URL", "http://127.0.0.1:8000"), timeout=20) as client:
+    with httpx.Client(base_url=os.getenv("DEMO_API_URL", "http://127.0.0.1:8000"), timeout=30) as client:
         def request(method, path, **kwargs):
-            response = client.request(method, "/api/v1" + path, **kwargs)
+            response = client.request(method, "/api/" + api_version + path, **kwargs)
             response.raise_for_status()
-            return response.json()
+            body = response.json()
+            if api_version == "v2":
+                assert body["error"] is None and body["code"] in ("OK", "CREATED")
+                return body["data"]
+            return body
         ai_mode = "manual structured fixture; AI not invoked"
         lot_values, requirement_values = {}, {}
         if live_ai:
@@ -31,14 +35,19 @@ def run(live_ai=False, confirm_demo_data=False):
             buyer_parse = request("POST", "/ai/parse-requirement", headers=buyer, json=dict(
                 description="Need 150 biscuit packs under Rs. 20,000 in Lahore, minimum 30 days remaining."))
             assert lot_parse["mode"] == buyer_parse["mode"] == "live"
+            assert lot_parse["needs_review"] and buyer_parse["needs_review"]
+            assert lot_parse["persisted"] is False and buyer_parse["persisted"] is False
             assert lot_parse["data"]["quantity_total"] == 200 and lot_parse["data"]["asking_unit_price_minor"] == 14000
             assert lot_parse["data"]["min_unit_price_minor"] == 11000
             assert buyer_parse["data"]["required_quantity"] == 150 and buyer_parse["data"]["max_total_budget_minor"] == 2000000
             assert buyer_parse["data"]["min_shelf_life_days"] == 30
             lot_values = {key:lot_parse["data"][key] for key in ("category","quantity_total","unit","asking_unit_price_minor","min_unit_price_minor","expiry_date","city","pickup_area","packaging_type")}
             requirement_values = {key:buyer_parse["data"][key] for key in ("category","required_quantity","unit","max_total_budget_minor","min_shelf_life_days","city")}
-            if any(value is None for value in (*lot_values.values(), *requirement_values.values())):
-                raise SystemExit("AI omitted required demo values. Review manually; no records persisted.")
+            missing_lot = [key for key, value in lot_values.items() if value is None]
+            missing_requirement = [key for key, value in requirement_values.items() if value is None]
+            if missing_lot or missing_requirement:
+                raise SystemExit(f"AI omitted required demo values: lot={missing_lot}, requirement={missing_requirement}. "
+                                 "Review manually; no records persisted.")
             ai_mode = "live hosted GroqCloud; both extraction requests succeeded"
         before = request("GET", "/dashboard/summary", headers=seller)["platform_demo"]["total_simulated_platform_revenue_minor"]
         body = dict(
@@ -83,7 +92,7 @@ def run(live_ai=False, confirm_demo_data=False):
         print(json.dumps(dict(lot_id=lot["id"], requirement_id=requirement["id"], offer_id=offer["id"], deal_id=deal["id"],
             buyer_total_minor=deal["buyer_total_minor"], seller_net_minor=deal["seller_net_minor"],
             platform_gross_fee_minor=after - before, status=completed["status"], quantity_sold=inventory["quantity_sold"], available_quantity=inventory["available_quantity"],
-            simulated=True, duplicate_checkout_reused_payment=True, ai=ai_mode), indent=2))
+            simulated=True, duplicate_checkout_reused_payment=True, ai=ai_mode, api_version=api_version), indent=2))
 
 
 if __name__ == "__main__":
@@ -91,5 +100,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--live-ai", action="store_true")
     parser.add_argument("--confirm-demo-data", action="store_true")
+    parser.add_argument("--api-version", choices=("v1", "v2"), default="v1")
     arguments = parser.parse_args()
-    run(arguments.live_ai, arguments.confirm_demo_data)
+    run(arguments.live_ai, arguments.confirm_demo_data, arguments.api_version)

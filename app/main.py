@@ -9,7 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
-from app.api.v1.router import router
+from app.api.v1.router import router, response_router
 from app.core.config import Settings, get_settings
 from app.core.exceptions import DatabaseUnavailable, register_exception_handlers
 from app.core.logging import configure_logging
@@ -38,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                        allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
     register_exception_handlers(app)
     app.include_router(router, prefix=settings.api_v1_prefix)
+    app.include_router(response_router, prefix=settings.api_v2_prefix)
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

@@ -1,5 +1,13 @@
 # SurplusLink AI — complete demo backend
 
+The shared response contract is available for every operation at `/api/v2`:
+`{message, code, data, error}`. Typed resource DTOs are validated inside `data`;
+failures use `data: null`. Existing `/api/v1` clients retain their payload shapes.
+See [the response contract](docs/FRONTEND.md#shared-response-dto-v2).
+
+See [the backend audit](docs/BACKEND_AUDIT.md) for the complete operation
+inventory, fixes, live AI/HTTP results, database effects and production gates.
+
 A Dockerized FastAPI/PostgreSQL modular monolith for a two-way packaged bakery surplus marketplace in Pakistan. It supports fictional organization identities, confirmed inventory, requirements, reviewable hosted AI extraction, deterministic matching, offers, inventory reservation, payment simulation, collection and simulated fee reporting.
 
 Hosted AI now uses GroqCloud with GROQ_API_KEY. See [Groq migration verification](docs/GROQ_MIGRATION.md) for actual live test results and model-access errors.
@@ -43,12 +51,14 @@ This creates fresh explicitly fictional records each run for Gulberg Packaged Fo
 
 Expected result: COMPLETED; 150 sold, 0 reserved, 50 available; Rs. 18,360 buyer total, Rs. 17,640 seller net and **Rs. 720 simulated platform gross fees**. Repeated checkout reuses its payment. The default demo uses explicit structured fixture data and prints that AI was not invoked.
 
-For the real AI path, first configure a working HF token/model, then run:
+For the real AI path, first configure a working Groq key/model, then run:
 
 ```powershell
 docker compose up -d --force-recreate api
 docker compose exec api python -m app.ai_smoke
 docker compose exec api python -m app.demo --live-ai --confirm-demo-data
+# Exercise the shared response DTOs through the same complete flow:
+docker compose exec api python -m app.demo --api-version v2 --live-ai --confirm-demo-data
 ```
 
 The live demo sends two real extraction requests and verifies expected fictional values before persistence. `--confirm-demo-data` explicitly confirms this known fixture scenario. Missing/invalid AI data stops the live demo; it never silently switches to manual or mocked extraction. Real-world UI users must review extracted values themselves before POST /lots or POST /requirements.
@@ -106,9 +116,11 @@ Allowed categories: `biscuits`, `bread`, `cakes`, `pastries`, `rusks`, `buns`. U
 ```env
 AI_PROVIDER=groq
 AI_BASE_URL=https://api.groq.com/openai/v1
-AI_MODEL=llama-3.1-8b-instant
+AI_MODEL=openai/gpt-oss-120b
 GROQ_API_KEY=your_backend_secret
 AI_TIMEOUT_SECONDS=20
+AI_MAX_OUTPUT_TOKENS=2400
+AI_REASONING_EFFORT=low
 ```
 
 Never leave AI_MODEL as a placeholder. Availability depends on the router, provider and account; a catalog entry alone does not prove account access. The Groq key needs access to the configured model and available quota/credits. Keep it server-side and out of Git. No OpenAI-hosted model is implied by using its compatible Python SDK. SDK behavior follows [official OpenAI documentation](https://developers.openai.com/api/reference/python/resources/chat/subresources/completions/methods/create), with [Groq OpenAI compatibility](https://console.groq.com/docs/openai).
@@ -165,7 +177,7 @@ docker compose exec api alembic check
 docker compose exec api python -m app.testing
 ```
 
-Tests create/migrate `surpluslink_test` rather than resetting development data. Most use an outer rollback transaction and savepoints; real concurrency tests use independent connections and uniquely identified committed test records in that separate database. They cover membership/roles, CRUD/privacy, publication, extraction validation/errors, deterministic matches, fees, acceptance races, payment races/retries, cancellation, collection and simulated reporting. The existing Starlette HTTPX TestClient deprecation warning is recorded rather than hidden.
+Tests create/migrate a fresh `surpluslink_test_<random suffix>` database for each run, then drop only that generated database at teardown. Existing development and test storage is preserved. Most tests use an outer rollback transaction and savepoints; real concurrency tests use independent connections and committed test records in the disposable database. This prevents old seed expiry dates or earlier committed race fixtures from affecting later runs. `python -m app.testing` remains an explicit migration helper for the fixed `surpluslink_test` database. Coverage includes membership/roles, CRUD/privacy, publication, extraction validation/errors, deterministic matches, fees, acceptance races, payment races/retries, cancellation, collection and simulated reporting. The existing Starlette HTTPX TestClient deprecation warning is recorded rather than hidden.
 
 Dependency updates stay inside Docker and update the real lockfile:
 
