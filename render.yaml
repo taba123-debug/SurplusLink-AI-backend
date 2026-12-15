@@ -19,6 +19,13 @@ services:
         value: openai/gpt-oss-120b
       - key: AI_REASONING_EFFORT
         value: low
+      # AI calls per day, sized to stay inside Groq's free token quota.
+      - key: AI_DAILY_LIMIT_USER # each signed-up account
+        value: "5"
+      - key: AI_DAILY_LIMIT_DEMO # all demo visitors together
+        value: "30"
+      - key: AI_DAILY_LIMIT_TOTAL # the whole site
+        value: "60"
       - key: JWT_SECRET
         generateValue: true
       - key: POSTGRES_PASSWORD # required by the settings, unused with DATABASE_URL
