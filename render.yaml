@@ -1,0 +1,35 @@
+# Render Blueprint. Render asks for every "sync: false" value in its dashboard;
+# secrets never go in this file. DATABASE_URL must start with postgresql+psycopg://
+services:
+  - type: web
+    name: surpluslink-api
+    runtime: docker
+    plan: free
+    region: singapore # pick the region nearest your Neon database
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DEMO_MODE
+        value: "true"
+      - key: AI_MODEL
+        value: openai/gpt-oss-120b
+      - key: AI_REASONING_EFFORT
+        value: low
+      - key: JWT_SECRET
+        generateValue: true
+      - key: POSTGRES_PASSWORD # required by the settings, unused with DATABASE_URL
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CORS_ORIGINS # your Vercel URL, no trailing slash
+        sync: false
+      - key: DOCS_USERNAME
+        sync: false
+      - key: DOCS_PASSWORD
+        sync: false
